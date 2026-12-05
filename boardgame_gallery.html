@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Game Shelf</title>
+<meta name="description" content="In-stock board games from UK shops that ship to Kuwait, with BoardGameGeek ratings, price history and prices in KD. Updated every night.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Board Game Shelf">
+<meta property="og:title" content="Board Game Shelf">
+<meta property="og:description" content="In-stock board games from UK shops that ship to Kuwait, with BoardGameGeek ratings, price history and prices in KD. Updated every night.">
+<meta property="og:url" content="https://hualmotairi.github.io/bg-shelf/">
+<meta property="og:image" content="https://hualmotairi.github.io/bg-shelf/icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#1E5A47">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="icons/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap">
+<style>
+/* Design A, "game night table" (29 Nov 2026): felt-green top, cards on a light table, KD price on a round yellow coin.
+   One family (Rubik, which also covers Arabic). Spend the boldness on the coin; keep everything else quiet. */
+:root{
+  --felt:#1E5A47; --felt-2:#174837; --felt-ink:#ffffff; --felt-soft:#CFE3DA;
+  --bg:#EEF2EF; --surface:#ffffff; --ink:#14201B; --muted:#4F6058; --line:#D5DED8; --art:#E3E9E5;
+  --coin:#F2B705; --coin-ink:#14201B; --dice:#C8372D; --accent:#1E5A47; --accent-ink:#ffffff;
+  --good:#1D6B47; --good-bg:#DDEFE5; --ret:#1E5A47; --ret-ink:#fff;
+  --display:"Rubik",system-ui,sans-serif; --body:"Rubik",system-ui,sans-serif; --mono:"Rubik",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --felt:#16473A; --felt-2:#103529; --felt-soft:#A9C9BC;
+  --bg:#0F1714; --surface:#17221D; --ink:#E6EFEA; --muted:#9DB0A7; --line:#26352E; --art:#1F2C26;
+  --accent:#7FD1AE; --accent-ink:#0F1714; --good:#7FD1AE; --good-bg:#183A2C; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+:focus-visible{outline:3px solid var(--coin);outline-offset:2px}
+/* felt top: name, one line about the site, then the sticky search bar and quick filters (same green) */
+.top{background:var(--felt);color:var(--felt-ink);padding:12px max(16px,4vw) 4px}
+.top .site{display:inline-flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-height:44px}
+.top .site img{width:30px;height:30px;border-radius:8px}
+.top h1{font:800 21px/1.1 var(--display);margin:0}
+.top .lead{margin:2px 0 6px;font-size:14px;color:var(--felt-soft);max-width:46ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--felt);padding:8px max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input[type=search]{flex:1 1 220px;min-width:0;height:46px;border:0;border-radius:23px;padding:0 18px;font:500 15px var(--body);background:#fff;color:#14201B}
+.bar select,.bar .combo>button{font:500 14px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:40px;min-width:0}
+.bar label{display:flex;gap:8px;align-items:center;color:var(--felt-soft);white-space:nowrap;font-size:14px}
+.count{color:var(--felt-soft);margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px}
+.quick{background:var(--felt);padding:4px max(16px,4vw) 16px;border-radius:0 0 22px 22px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(16px,4vw));padding:0 max(16px,4vw)}
+.chips button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;border:0;background:var(--felt-2);color:#fff;font:500 14px var(--body);cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:#1E5A47}
+.meta{margin:10px 0 0;font-size:12.5px;color:var(--felt-soft)}
+/* filters: desktop = inline in the bar; phone = bottom sheet */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 14px var(--body);border:0;background:var(--surface);color:var(--ink);padding:0 12px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--felt);color:#fff}
+.combo{position:relative;flex:0 1 220px;min-width:0}
+.combo>button{width:100%;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;padding-right:28px!important}
+.combo>button::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg)}
+.combo>button.on{border-color:var(--felt);color:var(--felt)}
+.combo .pop{position:absolute;z-index:20;top:calc(100% + 4px);left:0;width:max(100%,280px);max-width:calc(100vw - 32px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px}
+.combo .pop input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.combo ul{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
+.combo li{display:flex;justify-content:space-between;gap:10px;padding:8px;border-radius:6px;cursor:pointer}
+.combo li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.combo li.act,.combo li:hover{background:var(--art)}
+.combo li.sel{color:var(--felt);font-weight:600}
+.combo .nores{padding:8px;color:var(--muted)}
+.fx{display:contents}
+.fbtn,.fxhead,.fxl,.fdone,.scrim{display:none}
+.fbtn{align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:23px;border:0;background:var(--coin);color:var(--coin-ink);cursor:pointer;position:relative}
+.fbtn #fcount{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:var(--dice);color:#fff;font:700 11px/18px var(--body);padding:0 4px}
+.fbtn #fcount:empty{display:none}
+/* today's picks: rows you swipe sideways */
+.picks{padding:6px 0 0}
+.picks[hidden]{display:none}
+.prow h2{font:700 19px/1.2 var(--display);margin:20px max(16px,4vw) 10px;display:flex;align-items:baseline;gap:8px}
+.prow h2 small{font:400 13px var(--body);color:var(--muted)}
+.prow h2 a{margin-left:auto;font:500 14px var(--body);color:var(--felt);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:160px;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px max(16px,4vw) 6px;scroll-padding:0 max(16px,4vw);overscroll-behavior-x:contain;scrollbar-width:none}
+.pc{scroll-snap-align:start;display:flex;flex-direction:column;background:var(--surface);border-radius:16px;padding:8px;color:inherit;text-decoration:none;position:relative;min-width:0}
+.pc .pa{aspect-ratio:1/1;background:var(--art);border-radius:11px;display:block;position:relative;overflow:hidden}
+.pc img{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;color:transparent}
+.pc .pn{font:600 14px/1.3em var(--display);margin:12px 2px 2px;height:2.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pc .pw{font-size:12.5px;line-height:1.3em;color:var(--muted);margin:0 2px;height:2.6em;overflow:hidden}
+/* the coin: KD price on a round yellow token, sitting on the box art */
+.coin{position:absolute;right:6px;bottom:6px;min-width:52px;height:52px;padding:0 6px;border-radius:26px;background:var(--coin);color:var(--coin-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 14px/1 var(--body);font-variant-numeric:tabular-nums;box-shadow:0 0 0 3px var(--surface)}
+.coin small{font:600 9.5px/1 var(--body);margin-bottom:2px;opacity:.75}
+.off{position:absolute;top:8px;left:8px;background:var(--dice);color:#fff;font:700 12px var(--body);padding:3px 7px;border-radius:7px}
+.shop{position:absolute;left:8px;bottom:8px;background:rgba(20,32,27,.82);color:#fff;font:500 11px var(--body);padding:3px 7px;border-radius:7px;max-width:calc(100% - 76px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the grid */
+.gh{font:700 19px var(--display);margin:24px max(16px,4vw) 10px}
+main{padding:0 max(16px,4vw) 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--surface);border-radius:16px;padding:8px;display:grid;grid-template-rows:auto 1fr;min-width:0;position:relative}.card>*{min-width:0}
+.art{position:relative;aspect-ratio:1/1;background:var(--art);border-radius:11px;overflow:hidden;display:block}
+.art img{color:transparent;font-size:0}
+.art .fg{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.22))}
+.body{padding:10px 4px 4px;display:flex;flex-direction:column;gap:4px}
+.name{font:600 15px/1.3em var(--display);margin:0;height:2.6em;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.name a{color:inherit;text-decoration:none}
+.sub{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:13px;color:var(--muted);min-height:1.4em}
+.sub .gbp{color:var(--ink);font-weight:600}
+.sub s{color:var(--muted)}
+.bgg{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;flex:none;font-size:13px;color:var(--muted);white-space:nowrap;min-height:1.6em}
+.bgg b{color:var(--ink);font-variant-numeric:tabular-nums}
+.rate{padding:0 7px;border-radius:6px;background:var(--good-bg);color:var(--good);font-weight:600}
+.nobgg{font-size:12px;opacity:.8}
+.mech{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;min-height:58px;margin:4px 0;flex:1 0 auto}
+.mech button{font:400 12px/1.3 var(--body);color:var(--ink);background:var(--art);border:0;border-radius:6px;padding:3px 7px;cursor:pointer;text-align:left}
+.mech button:hover{color:var(--felt)}
+.mech .none{font-size:12px;color:var(--muted)}
+.mech .x{display:none}
+.mech .mx{color:var(--felt);background:transparent;border:1px solid var(--felt);font-weight:600}
+.mpop{position:absolute;z-index:4;left:6px;right:6px;bottom:6px;max-height:calc(100% - 12px);display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--felt);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.mpop .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font:600 13px var(--body);color:var(--muted)}
+.mpop .mclose{font:600 13px var(--body);color:var(--felt);background:none;border:0;padding:6px;cursor:pointer}
+.mpop .mlist{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px 10px 10px;overflow:auto;overscroll-behavior:contain}
+.mpop .mlist button{font:400 12px/1.3 var(--body);color:var(--ink);background:var(--art);border:0;border-radius:6px;padding:3px 7px;cursor:pointer}
+.links{display:flex;gap:6px;margin-top:auto;flex:none}
+.links a{flex:1;text-align:center;text-decoration:none;font:500 14px var(--body);min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--art);color:var(--ink)}
+.links a.primary{background:var(--felt);color:#fff}
+.more{display:flex;justify-content:center;padding:0 16px 48px}
+.more span{color:var(--muted);font-size:14px}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+.empty p{margin:0 0 12px}.ebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ebtns button{font:600 14px var(--body);min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--art);color:var(--ink);cursor:pointer}
+.ebtns button:first-child{background:var(--felt);color:#fff}
+/* motion: box-art page transition + shimmer while art loads (off with reduced motion) */
+@view-transition{navigation:auto}
+::view-transition-group(*){animation-duration:.3s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.art::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--surface) 60%,transparent) 50%,transparent 70%) var(--art);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+.art.ld::before,.art.noimg::before{display:none}
+/* off-screen art waiting for its lazy image keeps still: an endless shimmer there repainted the whole page every frame and made box art flash while scrolling on phones */
+.art.far::before{animation-play-state:paused}
+.art .fg{transition:opacity .3s}
+.art:not(.ld) .fg{opacity:0}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none} .art::before{animation:none} .art .fg{transition:none}}
+/* phone */
+@media (max-width:600px){
+  .top{padding:10px 16px 2px}
+  .top h1{font-size:19px}
+  .bar{flex-wrap:nowrap;padding:6px 16px;transition:transform .25s ease}
+  .bar.hide{transform:translateY(-100%)}
+  .bar .count{display:none}
+  .fbtn{display:inline-flex}
+  .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scrim:not([hidden]){display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:29}
+  .fx{display:flex;flex-direction:column;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:85vh;overflow:auto;overscroll-behavior:contain;
+      background:var(--surface);border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+      transform:translateY(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+  .fx.open{transform:none;visibility:visible;transition:transform .25s ease}
+  .fxhead{display:flex;justify-content:space-between;align-items:center;font:700 18px var(--display)}
+  .fxhead button{font:600 14px var(--body);color:var(--felt);background:none;border:0;min-height:44px;padding:0 10px;cursor:pointer}
+  .fxl{display:block;font:600 13px var(--body);color:var(--muted);margin-top:8px}
+  .fx .combo,.fx select{flex:none;width:100%}
+  .fx select,.fx .combo>button{min-height:46px;padding:0 12px}
+  .fx .combo .pop{position:static;width:100%;max-width:none;box-shadow:none;margin-top:6px}
+  .fx .seg{display:flex}.fx .seg button{flex:1;min-height:46px;padding:0 6px}
+  .fx label{color:var(--ink);min-height:44px}.fx input[type=checkbox]{width:22px;height:22px}
+  .fdone{display:block;margin-top:10px;font:600 16px var(--body);background:var(--felt);color:#fff;border:0;border-radius:24px;min-height:50px;cursor:pointer}
+  main{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 16px 24px}
+  .card,.pc{border-radius:14px;padding:6px}
+  .body{padding:8px 2px 4px;gap:3px}
+  .name{font-size:14px}
+  .coin{min-width:46px;height:46px;font-size:13px;border-radius:23px}
+  .sub,.bgg{font-size:12px}.bgg>span:nth-child(n+3){display:none}
+  .mech,.links{display:none}
+  .strip{grid-auto-columns:calc((100vw - 44px)/2.25);gap:10px}
+}
+@media (max-width:600px) and (prefers-reduced-motion:reduce){.bar,.fx,.fx.open{transition:none}}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/@leeoniya/ufuzzy@1.0.14/dist/uFuzzy.iife.min.js" onload="window.onFuzzy&&onFuzzy()"></script>
+<script>
+/* Price views (owner, 27 Nov 2026). Owner's copy: GBP + KWD at the mid-market rate (what he really pays, paying in GBP).
+   Public site: KWD only; a shop that prices in KD itself (MM via Global-e) shows its own KD (rate x GBP, rounded up per range).
+   publish_site.py turns PUBLIC_SITE on in the public copy only. */
+window.PUBLIC_SITE=true;
+window.kdFmt=function(v){var r=Math.round(v*1000)/1000;return Number.isInteger(r)?String(r):r.toFixed(3);};   /* "KD 5", not "KD 5.000" */
+window.kdShelf=function(gbp,shop,M){var t=window.PUBLIC_SITE&&M.shopKd&&M.shopKd[shop];if(!t)return gbp*M.rate;
+  var x=Math.round(gbp*t.rate*1e6)/1e6,st=(t.steps.find(function(s){return s[0]<=x&&x<s[1];})||[0,0,1])[2];return Math.ceil(x/st-1e-9)*st;};
+</script>
+</head>
+<body>
+<header class="top" id="band">
+  <a class="site" href="boardgame_gallery.html"><img src="icons/favicon.svg" alt=""><h1>Board Game Shelf</h1></a><span id="who" hidden></span>
+  <p class="lead">Board games in stock at UK shops that ship to Kuwait.</p>
+</header>
+<div class="bar" id="bar">
+  <input id="q" type="search" placeholder="Search games" aria-label="Search games">
+  <button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog" aria-controls="fx" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span id="fcount"></span><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Filters</span></button>
+  <div class="scrim" id="scrim" hidden></div>
+  <!-- desktop: these controls sit inline in the bar (display:contents); phone: they become the bottom sheet -->
+  <div class="fx" id="fx" role="dialog" aria-label="Filters and sort">
+  <div class="fxhead"><span>Filters and sort</span><button type="button" id="freset">Reset</button></div>
+  <span class="fxl">Shop</span>
+  <select id="retailer" aria-label="Shop"></select>
+  <span class="fxl">Brand and mechanic</span>
+  <div class="combo" id="brand" data-all="All brands"></div>
+  <div class="combo" id="mech" data-all="All mechanics"></div>
+  <span class="fxl">Rating, discount and sort</span>
+  <select id="minr" aria-label="Minimum BGG rating"><option value="0">Any rating</option><option value="6">BGG 6+</option><option value="7">BGG 7+</option><option value="7.5">BGG 7.5+</option><option value="8">BGG 8+</option></select>
+  <select id="disc" aria-label="Minimum discount"><option value="0">Any discount</option><option value="10">10%+ off RRP</option><option value="20">20%+ off RRP</option><option value="30">30%+ off RRP</option><option value="40">40%+ off RRP</option></select>
+  <select id="sort" aria-label="Sort">
+    <option value="rel">Best match (search)</option><option value="new" selected>Newest listings</option><option value="year">Newest games (BGG year)</option><option value="name">Name A–Z</option>
+    <option value="pa">Price low → high</option><option value="pd">Price high → low</option>
+    <option value="dd">Biggest discount vs RRP</option><option value="rd">BGG rank (Geek rating)</option><option value="vd">Most BGG votes</option>
+  </select>
+  <span class="fxl">Type</span>
+  <div class="seg" id="types" role="group" aria-label="Type"><button data-t="ge" aria-pressed="true" title="Base games and expansions (no accessories)">Games &amp; exp.</button><button data-t="g" aria-pressed="false">Base games</button><button data-t="e" aria-pressed="false">Expansions</button><button data-t="a" aria-pressed="false" title="Sleeves, inserts, dice sets, miniatures, RPG books and other non-games">Extras</button></div>
+  <label><input id="games" type="checkbox"> On BGG only</label>
+  <span class="fxl">Currency</span>
+  <div class="seg" role="group" aria-label="Currency" id="curseg"><button data-c="GBP" aria-pressed="true">£ GBP</button><button data-c="KWD" aria-pressed="false">KD KWD</button></div>
+  <button type="button" class="fdone" id="fdone">Show games</button>
+  </div>
+  <span class="count" id="count"></span>
+</div>
+<div class="quick">
+  <div class="chips" id="chips" role="group" aria-label="Quick filters">
+    <button type="button" data-q="p2" aria-pressed="false">2 players</button>
+    <button type="button" data-q="kd10" aria-pressed="false">Under KD 10</button>
+    <button type="button" data-q="wl" aria-pressed="false">Light</button>
+    <button type="button" data-q="wm" aria-pressed="false">Medium</button>
+    <button type="button" data-q="wh" aria-pressed="false">Heavy</button>
+  </div>
+  <p class="meta" id="meta"></p>
+</div>
+<section class="picks" id="picks" aria-label="Today's picks" hidden></section>
+<!-- picks render before the big games.js arrives; this small file holds everything they need -->
+<script src="showcase.js?v=202612050602"></script>
+<script>
+(function(){const S=window.SHOWCASE, sec=document.getElementById("picks"); if(!S) return;
+  const ROWS=[["new","Recently listed"],["deal","Deals"],["gem","Hidden gems"],["hot","Hot on BoardGameGeek"]];
+  const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const SHOP=/\/\/cdn\.shopify\.com\//, sized=(u,w)=>u&&SHOP.test(u)?u+(u.includes("?")?"&":"?")+"width="+w:(u||"");
+  const PUB=window.PUBLIC_SITE===true;
+  let view="__best__", off=false;
+  const shortShop=r=>r==="Magic Madhouse"?"Magic Madhouse":r.replace(" Games","");
+  const card=c=>`<a class="pc" href="game.html?id=${encodeURIComponent(c.id)}" title="${esc(c.n)}"><span class="pa">${c.img?`<img src="${esc(sized(c.img,320))}" alt="${esc(c.n)} box art" loading="lazy" decoding="async" onerror="this.remove()">`:""}${c.disc>0?`<span class="off">-${c.disc}%</span>`:""}<span class="coin"><small>KD</small>${window.kdFmt(window.kdShelf(c.gbp,c.r,S))}</span></span>
+      <span class="pn">${esc(c.n)}</span><span class="pw">${PUB?"":`£${c.gbp.toFixed(2)}, `}${esc(shortShop(c.r))}</span></a>`;
+  function draw(){const cards=S.views[view]||[];
+    sec.innerHTML=ROWS.map(([k,t])=>{const list=cards.filter(c=>c.k===k); if(!list.length) return "";
+      return `<div class="prow" data-k="${k}"><h2>${t} <small>${list.length}</small>${k==="hot"?'<a href="picks.html#hot">BGG chart</a>':""}</h2><div class="strip">${list.map(card).join("")}</div></div>`;}).join("");
+    sec.hidden=off||!cards.length;}
+  window.PICKS={set(v){view=v; draw();}, hide(h){if(off!==h){off=h; sec.hidden=off||!(S.views[view]||[]).length;}}};
+  draw();})();
+</script>
+
+
+<h2 class="gh" id="gh">All games</h2>
+<main id="grid"></main>
+<div class="more" id="sentinel"><span id="more">Loading more…</span></div>
+<script src="games.js?v=202612050602"></script>
+<script>
+if(!window.GALLERY){document.getElementById("grid").innerHTML='<p class="empty">Game data (games.js) did not load. Keep games.js in the same folder as this page.</p>';throw new Error("games.js missing");}
+const META=GALLERY.meta; const RET=GALLERY.retailers; const DATA=GALLERY.games;
+const PUB=window.PUBLIC_SITE===true;
+const $=s=>document.querySelector(s); const PAGE=60; let shown=PAGE, cur=PUB?"KWD":"GBP";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const kdN=(g,r)=>window.kdShelf(g,r,META), kwd=(g,r)=>window.kdFmt(kdN(g,r));
+const pv=o=>PUB?kdN(o.gbp,o.r):o.gbp;
+const BEST="__best__";
+const TAGS=5;   // mechanics shown per card before "+N more"
+// Right-sized images: Shopify (Zatu) resizes on request and serves WebP automatically; other hosts are used as-is
+// (Magic Madhouse is already ~386x513; BGG fallback uses its thumbnail).
+const SHOP=/\/\/cdn\.shopify\.com\//;
+const sized=(u,w)=>u&&SHOP.test(u)?u+(u.includes("?")?"&":"?")+"width="+w:(u||"");
+// Cards offer 320/480 only: 800 px on 3x phones cost more than it adds.
+// No blurred copy behind the art: CSS blur made box art flash white while scrolling on iPhone (owner test, 29 Nov 2026).
+const CARD_SIZES="(max-width:600px) 44vw, 280px";   // phones show 2 cards per row
+const srcset=(u,sizes)=>u&&SHOP.test(u)?`srcset="${[320,480].map(w=>esc(sized(u,w))+" "+w+"w").join(", ")}" sizes="${sizes}"`:"";
+// retailer selector
+const rs=$("#retailer");
+if(RET.length>1) rs.add(new Option("All shops",BEST));   // default: search and browse every shop at once (cheapest offer per game)
+RET.forEach(r=>rs.add(new Option(r.name,r.name)));
+function offerFor(g){const r=rs.value; if(r===BEST) return g.offers.reduce((a,b)=>pv(b)<pv(a)?b:a); return g.offers.find(o=>o.r===r);}
+function makeCombo(el){let val="", opts=[], act=0; const all=el.dataset.all;
+  el.innerHTML=`<button type="button" aria-haspopup="listbox"></button><div class="pop" hidden><input type="search" placeholder="Type to filter…" aria-label="Filter ${all}"><ul role="listbox"></ul></div>`;
+  const btn=el.querySelector("button"), pop=el.querySelector(".pop"), inp=el.querySelector("input"), ul=el.querySelector("ul");
+  const label=()=>{btn.textContent=val||all; btn.classList.toggle("on",!!val);};
+  const list=()=>{const q=inp.value.toLowerCase().trim(); const items=[["",all,null],...opts.filter(([k])=>!q||k.toLowerCase().includes(q)).map(([k,c])=>[k,k,c])];
+    if(q) items.shift(); act=Math.min(act,items.length-1); el._items=items;
+    ul.innerHTML=items.length?items.map(([k,t,c],i)=>`<li role="option" data-i="${i}" class="${i===act?"act":""} ${k===val?"sel":""}"><span>${esc(t)}</span><span>${c??""}</span></li>`).join(""):'<li class="nores">No matches</li>';};
+  const choose=k=>{val=k; label(); close(); el.dispatchEvent(new Event("input",{bubbles:true}));};
+  const open=()=>{document.querySelectorAll(".combo .pop").forEach(p=>p.hidden=true); pop.hidden=false; inp.value=""; act=0; list(); inp.focus();};
+  const close=()=>{pop.hidden=true;};
+  btn.onclick=()=>pop.hidden?open():close();
+  inp.oninput=()=>{act=0; list();};
+  inp.onkeydown=e=>{const n=(el._items||[]).length; if(e.key==="ArrowDown"){act=Math.min(act+1,n-1);list();e.preventDefault();} else if(e.key==="ArrowUp"){act=Math.max(act-1,0);list();e.preventDefault();} else if(e.key==="Enter"){if(n) choose(el._items[act][0]); e.preventDefault();} else if(e.key==="Escape"){close();btn.focus();}};
+  ul.onclick=e=>{const li=e.target.closest("li[data-i]"); if(li) choose(el._items[+li.dataset.i][0]);};
+  document.addEventListener("click",e=>{if(!el.contains(e.target)) close();});
+  Object.defineProperty(el,"value",{get:()=>val,set:v=>{val=v||"";label();}});
+  el.setOptions=counts=>{opts=Object.keys(counts).sort((a,b)=>a.localeCompare(b)).map(k=>[k,counts[k]]); if(val&&!counts[val]) val=""; label();};
+  label();}
+makeCombo($("#brand")); makeCombo($("#mech")); let ty="ge";   // "ge" = games + expansions; accessories/non-games only under "Extras"
+const picks=window.PICKS||{set(){},hide(){}};
+// quick filters (chips under the search): players, price in KD, weight (BGG complexity: light < 2, medium 2-3, heavy 3+)
+const QF=new Set();
+const plRange=pl=>{const m=String(pl||"").match(/(\d+)\D*(\d+)?/); return m?[+m[1],+(m[2]||m[1])]:null;};
+function quickOk(g,o){
+  if(QF.has("p2")){const r=plRange(g.pl); if(!r||r[0]>2||r[1]<2) return false;}
+  if(QF.has("kd10")&&kdN(o.gbp,o.r)>10) return false;
+  const wq=["wl","wm","wh"].filter(k=>QF.has(k));
+  if(wq.length){if(!g.w) return false; const band=g.w<2?"wl":g.w<3?"wm":"wh"; if(!wq.includes(band)) return false;}
+  return true;}
+// ---- search: exact text first, then fuzzy (uFuzzy: one typo per word, any word order), live as you type ----
+const fold=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+let HAY=null, UF=null;
+function search(q){const ql=fold(q), rank=new Map();
+  if(!HAY) HAY=DATA.map(g=>fold(g.name+(g.bn?" · "+g.bn:"")));
+  HAY.forEach((h,i)=>{const p=h.indexOf(ql); if(p===0||(p>0&&!/[a-z0-9]/.test(h[p-1]))) rank.set(i,0); else if(p>0) rank.set(i,1);});
+  if(window.uFuzzy&&ql.replace(/\s/g,"").length>=3){
+    UF=UF||new uFuzzy({intraMode:1, intraIns:1, intraSub:1, intraTrn:1, intraDel:1});
+    const [idxs,info,order]=UF.search(HAY,ql,1,800);
+    // fuzzy tier: titles where a word STARTS with each search word's first 2 letters come first
+    // ("quaks" -> Quacks before Squash, where "quas" sits mid-word)
+    const heads=ql.split(/\s+/).map(t=>t.replace(/[^a-z0-9]/g,"").slice(0,2)).filter(Boolean).map(t=>new RegExp("(^|[^a-z0-9])"+t));
+    const tier=i=>heads.every(re=>re.test(HAY[i]))?2:3;
+    if(idxs){ if(order) order.forEach((oi,r)=>{const i=info.idx[oi]; if(!rank.has(i)) rank.set(i,tier(i)+r/1e4);});
+              else idxs.forEach(i=>{if(!rank.has(i)) rank.set(i,tier(i));}); }}
+  return rank;}
+window.onFuzzy=()=>{if($("#q").value.trim()) render();};
+function fillSelect(el,counts){el.setOptions(counts);}
+function setRetailer(){const r=rs.value, info=RET.find(x=>x.name===r);
+  document.documentElement.style.setProperty("--ret",info?info.color:"#2f3b48");
+  $("#who").textContent=r===BEST?"All shops":r;
+  const upd=(r===BEST?RET.map(x=>x.scraped).sort().at(-1):info.scraped)||"";
+  const day=new Date(upd+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+  const kdLine=!PUB?`£1 = KD ${META.rate} today.`:(META.shopKd&&META.shopKd["Magic Madhouse"]?"Magic Madhouse prices are its own KD prices; Zatu prices use today's exchange rate.":`KD at £1 = KD ${META.rate}.`);
+  $("#meta").textContent=`Prices checked ${day}. ${kdLine}`; $("#meta").title=$("#meta").textContent;   // phone shows one line; the full text is in the tooltip
+  const pool=DATA.filter(g=>offerFor(g)); const bc={},mc={};
+  pool.forEach(g=>{const o=offerFor(g); bc[o.brand]=(bc[o.brand]||0)+1; (g.m||[]).forEach(m=>mc[m]=(mc[m]||0)+1)});
+  fillSelect($("#brand"),bc); fillSelect($("#mech"),mc); picks.set(r,cur); shown=PAGE; render();}
+function rows(){
+  const q=$("#q").value.trim(), br=$("#brand").value, me=$("#mech").value, mr=+$("#minr").value, md=+$("#disc").value, go=$("#games").checked, s=$("#sort").value;
+  const hit=q?search(q):null;
+  const out=[]; for(let i=0;i<DATA.length;i++){const g=DATA[i], o=offerFor(g); if(!o) continue;
+    if(br&&o.brand!==br) continue; if(me&&!(g.m||[]).includes(me)) continue; if(ty==="ge"?g.ty==="a":ty&&g.ty!==ty) continue; if(mr&&!(g.avg>=mr&&g.ur>=30)) continue;
+    if(md&&!(o.disc>=md)) continue; if(go&&!g.bgg) continue; if(QF.size&&!quickOk(g,o)) continue; if(hit&&!hit.has(i)) continue; out.push([g,o,i]);}
+  if(s==="rel"&&hit){out.sort((a,b)=>hit.get(a[2])-hit.get(b[2])||(b[0].ur||0)-(a[0].ur||0)); return out;}
+  const S={name:(a,b)=>a[0].name.localeCompare(b[0].name),pa:(a,b)=>pv(a[1])-pv(b[1]),pd:(a,b)=>pv(b[1])-pv(a[1]),dd:(a,b)=>(b[1].disc??-1)-(a[1].disc??-1),
+    rd:(a,b)=>(b[0].ba||0)-(a[0].ba||0)||(b[0].avg||0)-(a[0].avg||0),vd:(a,b)=>(b[0].ur||0)-(a[0].ur||0),new:(a,b)=>(b[1].ld||"").localeCompare(a[1].ld||"")||(b[0].y||0)-(a[0].y||0)||a[1].idx-b[1].idx,
+    year:(a,b)=>(b[0].y||0)-(a[0].y||0)||(b[1].ld||"").localeCompare(a[1].ld||"")||a[1].idx-b[1].idx}; out.sort(S[s==="rel"?"new":s]); return out;}
+function card([g,o]){const nm=encodeURIComponent(g.name); const best=rs.value===BEST; const gp=`game.html?id=${encodeURIComponent(g.id)}`;
+  const imgs=[o.img,g.bth||g.bimg].filter(Boolean);   // BGG fallback: thumbnail, not the multi-MB original
+  const was=o.rrp?(PUB?`KD ${kwd(o.rrp,o.r)}`:`£${o.rrp.toFixed(2)}`):"";
+  const others=best&&g.offers.length>1?g.offers.filter(x=>x!==o).map(x=>`${esc(x.r)} KD ${kwd(x.gbp,x.r)}`).join(", "):"";
+  return `<article class="card">
+    <a class="art" href="${gp}" data-imgs="${esc(imgs.join("|"))}" aria-label="${esc(g.name)}: details and price history">
+      <img class="fg" src="${esc(sized(imgs[0],480))}" ${srcset(imgs[0],CARD_SIZES)} alt="${esc(g.name)} box art" loading="lazy" decoding="async">
+      ${o.disc>0?`<span class="off">-${o.disc}%</span>`:""}
+      ${best?`<span class="shop" title="${esc(others||("Only at "+o.r))}">${esc(o.r)}${g.offers.length>1?` +${g.offers.length-1}`:""}</span>`:""}
+      <span class="coin"><small>KD</small>${kwd(o.gbp,o.r)}</span>
+    </a>
+    <div class="body">
+      <h2 class="name" title="${esc(g.name)}"><a href="${gp}">${esc(g.name)}</a></h2>
+      <div class="sub">${PUB?"":`<span class="gbp">£${o.gbp.toFixed(2)}</span>`}${was?`<span>was <s>${was}</s></span>`:""}</div>
+      <div class="bgg">${g.bgg?`<span class="rate">${g.avg?g.avg.toFixed(1):"-"}</span><span><b>${g.ur?g.ur.toLocaleString():"0"}</b> votes</span>${g.w?`<span>weight <b>${g.w.toFixed(1)}</b></span>`:""}${g.pl?`<span>${esc(g.pl)} players</span>`:""}`:`<span class="nobgg">${g.mv?"BGG version unconfirmed":"Not on BGG yet"}</span>`}</div>
+      <div class="mech">${g.m&&g.m.length?g.m.map((m,i)=>`<button type="button" data-m="${esc(m)}"${i>=TAGS?' class="x"':""} title="Show only ${esc(m)}">${esc(m)}</button>`).join("")+(g.m.length>TAGS?`<button type="button" class="mx" aria-expanded="false" title="Show all ${g.m.length} mechanics">+${g.m.length-TAGS} more</button>`:""):`<span class="none">${g.bgg?"No mechanics listed":""}</span>`}</div>
+      <div class="links">
+        <a class="primary" href="${esc(o.link)}" target="_blank" rel="noopener">Buy at ${esc(o.r.replace(" Games",""))}</a>
+        <a href="${g.bgg?`https://boardgamegeek.com/boardgame/${g.bgg}`:`https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=${nm}`}" target="_blank" rel="noopener">BGG</a>
+      </div>
+    </div></article>`;}
+// box art loaded -> stop shimmer, fade in
+document.addEventListener("load",e=>{const im=e.target; if(im instanceof HTMLImageElement&&im.classList.contains("fg")){const a=im.closest(".art"); if(a) a.classList.add("ld");}},true);
+// page transition: only the clicked card's art carries the shared name
+$("#grid").addEventListener("click",e=>{const l=e.target.closest('a[href^="game.html"]'); if(!l) return;
+  document.querySelectorAll(".art[style*=view-transition-name]").forEach(a=>a.style.viewTransitionName="");
+  const a=l.closest(".card").querySelector(".art"); if(a) a.style.viewTransitionName="art";},true);
+// image fallback chain: retailer → BGG → placeholder
+document.addEventListener("error",e=>{const im=e.target; if(!(im instanceof HTMLImageElement)) return; const a=im.closest(".art"); if(!a) return;
+  const list=a.dataset.imgs.split("|").filter(Boolean); const i=+(a.dataset.i||0)+1;
+  if(im.classList.contains("fg")){ if(i<list.length){a.dataset.i=i; a.querySelectorAll("img").forEach(x=>{x.removeAttribute("srcset"); x.src=sized(list[i],480);});} else {a.classList.add("noimg"); im.removeAttribute("srcset"); im.removeAttribute("src"); im.alt="No image";} }
+},true);
+const farIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("far",!e.isIntersecting)),{rootMargin:"200px 0px"});
+const watchArt=()=>$("#grid").querySelectorAll(".art:not(.ld)").forEach(a=>farIO.observe(a));   // observing twice is a no-op
+let R=[];
+function render(){R=rows(); shown=Math.min(PAGE,R.length);
+  $("#grid").innerHTML=R.length?R.slice(0,shown).map(card).join(""):emptyMsg(); watchArt(); status();}
+// empty result: never a dead end; offer to clear filters and, inside one shop, to look in all shops
+function emptyMsg(){const one=rs.value!==BEST;
+  return `<div class="empty"><p>Nothing matches${$("#q").value.trim()?` “${esc($("#q").value.trim())}”`:""}${one?` at ${esc(rs.value)}`:""}.</p><p class="ebtns">`+
+    (one?`<button type="button" data-empty="all">Search all shops</button>`:"")+`<button type="button" data-empty="clear">Clear search and filters</button></p></div>`;}
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("button[data-empty]"); if(!b) return;
+  if(b.dataset.empty==="all"){rs.value=BEST; setRetailer();} else {$("#q").value=""; $("#freset").click();}});
+function loadMore(){if(shown>=R.length) return; const next=R.slice(shown,shown+PAGE); shown+=next.length;
+  $("#grid").insertAdjacentHTML("beforeend",next.map(card).join("")); watchArt(); status();}
+function status(){const what=ty==="a"?"extras":"games"; $("#gh").textContent=$("#q").value.trim()||QF.size||$("#fcount").textContent?`${R.length.toLocaleString()} ${what} found`:(rs.value===BEST?"All games":`All games at ${rs.value}`); $("#count").textContent=`${R.length.toLocaleString()} ${what}`; $("#more").hidden=shown>=R.length;
+  const n=[$("#brand").value,$("#mech").value,+$("#minr").value,+$("#disc").value,ty!=="ge",$("#games").checked,rs.value!==BEST].filter(Boolean).length+QF.size;   // active filters (sort/currency excluded)
+  $("#fcount").textContent=n?String(n):""; $("#fbtn").classList.toggle("on",!!n);
+  picks.hide(!!n||!!$("#q").value.trim());
+  $("#fdone").textContent=R.length?`Show ${R.length.toLocaleString()} ${what}`:`No ${what} match: change filters`;}
+new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)) loadMore();},{rootMargin:"1200px 0px"}).observe($("#sentinel"));
+["#brand","#mech","#minr","#disc","#games"].forEach(id=>$(id).addEventListener("input",()=>{shown=PAGE;render()}));
+let autoRel=false, qt=0;   // typing a search switches the default sort to "Best match"; clearing it switches back
+$("#sort").addEventListener("input",()=>{autoRel=false; shown=PAGE; render();});
+$("#q").addEventListener("input",()=>{const q=$("#q").value.trim(), so=$("#sort");
+  if(q&&so.value==="new"){so.value="rel"; autoRel=true;} else if(!q&&autoRel){so.value="new"; autoRel=false;}
+  clearTimeout(qt); qt=setTimeout(()=>{shown=PAGE; render();},90);});
+rs.addEventListener("input",setRetailer);
+document.querySelectorAll("#types button").forEach(b=>b.onclick=()=>{ty=b.dataset.t;document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+// "+N more": overlay with every mechanic, one card at a time; Esc / outside click / "Show less" closes it
+function closeTags(focus){const p=document.querySelector(".mpop"); if(!p) return; const mx=p.parentNode.querySelector(".mx");
+  p.remove(); if(mx){mx.setAttribute("aria-expanded","false"); if(focus) mx.focus({preventScroll:true});}}
+function openTags(mx){closeTags(); const card=mx.closest(".card"), all=[...mx.parentNode.querySelectorAll("button[data-m]")];
+  card.insertAdjacentHTML("beforeend",`<div class="mpop" role="dialog" aria-label="All mechanics"><div class="mhead"><span>All ${all.length} mechanics</span><button type="button" class="mclose">Show less</button></div><div class="mlist">${all.map(b=>`<button type="button" data-m="${esc(b.dataset.m)}" title="Show only ${esc(b.dataset.m)}">${esc(b.dataset.m)}</button>`).join("")}</div></div>`);
+  mx.setAttribute("aria-expanded","true"); card.querySelector(".mclose").focus({preventScroll:true});}
+document.addEventListener("keydown",e=>{if(e.key==="Escape") closeTags(true);});
+document.addEventListener("click",e=>{if(!e.target.closest(".mpop,.mx")) closeTags();});
+$("#grid").addEventListener("click",e=>{
+  const mx=e.target.closest(".mx"); if(mx){mx.getAttribute("aria-expanded")==="true"?closeTags(true):openTags(mx); return;}
+  if(e.target.closest(".mclose")){closeTags(true); return;}
+  const b=e.target.closest("button[data-m]"); if(!b) return; closeTags(); $("#mech").value=b.dataset.m; shown=PAGE; render(); window.scrollTo({top:0,behavior:"smooth"});});
+// ---- phone: filter sheet + bar that hides while scrolling down -------------------------
+const bar=$("#bar"), fx=$("#fx"), fbtn=$("#fbtn"), scrim=$("#scrim"), phone=matchMedia("(max-width:600px)");
+const isOpen=()=>fx.classList.contains("open");
+function openFx(){fx.classList.add("open"); scrim.hidden=false; fbtn.setAttribute("aria-expanded","true"); bar.classList.remove("hide");
+  document.documentElement.style.overflow="hidden"; $("#freset").focus({preventScroll:true});}
+function closeFx(){if(!isOpen()) return; fx.classList.remove("open"); scrim.hidden=true; fbtn.setAttribute("aria-expanded","false");
+  document.documentElement.style.overflow=""; document.querySelectorAll(".combo .pop").forEach(p=>p.hidden=true); fbtn.focus({preventScroll:true});}
+fbtn.onclick=()=>isOpen()?closeFx():openFx();
+scrim.onclick=closeFx; $("#fdone").onclick=closeFx;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&isOpen()&&!e.target.closest(".combo")) closeFx();});
+phone.addEventListener("change",()=>{closeFx(); bar.classList.remove("hide");});
+$("#freset").onclick=()=>{QF.clear(); document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed","false")); rs.value=BEST; $("#brand").value=""; $("#mech").value=""; $("#minr").value="0"; $("#disc").value="0"; $("#games").checked=false;
+  ty="ge"; document.querySelectorAll("#types button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t==="ge"));
+  setRetailer();};
+let lastY=scrollY;
+addEventListener("scroll",()=>{const y=scrollY;
+  if(!phone.matches||isOpen()||document.activeElement===$("#q")){bar.classList.remove("hide"); lastY=y; return;}
+  if(Math.abs(y-lastY)<8) return;                                   // ignore jitter
+  bar.classList.toggle("hide", y>lastY && y>$("#grid").offsetTop);   // only once the feed is reached (picks sit above it)
+  lastY=y;},{passive:true});
+$("#curseg").remove(); document.querySelectorAll(".fxl").forEach(l=>{if(l.textContent==="Currency") l.remove();});   // both currencies show on every card
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button[data-q]"); if(!b) return; const k=b.dataset.q, on=!QF.has(k);
+  on?QF.add(k):QF.delete(k); b.setAttribute("aria-pressed",on); shown=PAGE; render();});
+setRetailer();
+</script>
+<footer style="margin:32px auto 24px;padding:0 16px;max-width:900px;text-align:center;font-size:12px;color:var(--muted)">
+  <a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="display:inline-block;background:#fff;border-radius:6px;padding:4px 8px"><img src="https://cf.geekdo-images.com/HZy35cmzmmyV9BarSuk6ug__small/img/gbE7sulIurZE_Tx8EQJXnZSKI6w=/fit-in/200x150/filters:strip_icc()/pic7779581.png" width="160" height="47" alt="Powered by BGG" loading="lazy"></a>
+  <p style="margin:8px 0 0">Game data, ratings and the hot list from <a href="https://boardgamegeek.com" target="_blank" rel="noopener" style="color:inherit">BoardGameGeek</a>. Prices from the shops' own sites, checked nightly. Not affiliated with BoardGameGeek or any shop. Non-commercial.</p>
+  <p style="margin:8px 0 0"><a href="classic.html" style="color:inherit">Switch to the classic look</a></p>
+</footer>
+</body>
+</html>
